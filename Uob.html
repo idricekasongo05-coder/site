@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Université Officielle de Bukavu</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+background:linear-gradient(rgba(0,0,50,0.7),rgba(0,0,80,0.7)),
+url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f');
+background-size:cover;
+background-attachment:fixed;
+color:white;
+}
+
+/* GENERAL */
+.hidden{display:none;}
+.center{text-align:center;padding:40px;}
+.card{
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(15px);
+padding:25px;
+border-radius:15px;
+width:350px;
+margin:auto;
+box-shadow:0 10px 30px rgba(0,0,0,0.5);
+}
+input{
+width:90%;
+padding:8px;
+margin:5px;
+border:none;
+border-radius:8px;
+}
+button{
+padding:8px 15px;
+margin:5px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+background:#1cc88a;
+color:white;
+font-weight:bold;
+transition:0.3s;
+}
+button:hover{transform:scale(1.05);}
+
+/* AVATAR */
+.avatar{
+width:100px;
+height:100px;
+border-radius:50%;
+margin:auto;
+background:url('https://cdn-icons-png.flaticon.com/512/3135/3135715.png') center/cover;
+}
+
+/* DASHBOARD */
+.menu{
+display:flex;
+justify-content:center;
+gap:20px;
+flex-wrap:wrap;
+}
+.menu-card{
+background:white;
+color:black;
+width:160px;
+padding:15px;
+border-radius:15px;
+cursor:pointer;
+text-align:center;
+}
+.menu-card img{
+width:60px;
+margin-bottom:10px;
+}
+
+/* STUDENT CARD */
+.student-card{
+background:white;
+color:black;
+margin:10px;
+padding:10px;
+border-radius:10px;
+cursor:pointer;
+}
+
+/* TABLE */
+table{
+width:100%;
+border-collapse:collapse;
+background:white;
+color:black;
+margin-top:20px;
+}
+th,td{
+border:1px solid #ccc;
+padding:5px;
+text-align:center;
+}
+.valid{color:green;font-weight:bold;}
+.invalid{color:red;font-weight:bold;}
+
+/* ABOUT */
+.about{
+background:rgba(0,0,0,0.6);
+padding:30px;
+margin-top:40px;
+text-align:center;
+}
+.about img{
+width:120px;
+border-radius:50%;
+margin-bottom:15px;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="center">
+<h1>UNIVERSITE OFFICIELLE DE BUKAVU</h1>
+
+<div class="card">
+<div class="avatar"></div>
+<h3>Connexion Administrateur</h3>
+<input type="text" id="username" placeholder="Nom utilisateur">
+<input type="password" id="password" placeholder="Mot de passe">
+<button onclick="login()">Se connecter</button>
+</div>
+
+<!-- ABOUT SECTION -->
+<div class="about">
+<img src="https://cdn-icons-png.flaticon.com/512/4140/4140048.png">
+<h2>À propos de moi</h2>
+<p><strong>IDRICE KASONGO</strong></p>
+<p>Étudiant en BAC 2</p>
+<p>Informatique de Gestion & Anglais des Affaires</p>
+<p>Université Officielle de Bukavu</p>
+<p>Passionné par le développement web et les systèmes informatiques.</p>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden center">
+<h2>Choisir Département</h2>
+<div class="menu">
+<div class="menu-card" onclick="selectDep('IGAF')">
+<img src="https://cdn-icons-png.flaticon.com/512/906/906334.png">
+<p>IGAF</p>
+</div>
+
+<div class="menu-card" onclick="selectDep('LIAC')">
+<img src="https://cdn-icons-png.flaticon.com/512/4712/4712109.png">
+<p>LIAC</p>
+</div>
+
+<div class="menu-card" onclick="selectDep('AIA')">
+<img src="https://cdn-icons-png.flaticon.com/512/2702/2702602.png">
+<p>AIA</p>
+</div>
+
+<div class="menu-card" onclick="selectDep('LCA')">
+<img src="https://cdn-icons-png.flaticon.com/512/2995/2995456.png">
+<p>LCA</p>
+</div>
+</div>
+<button onclick="logout()">Déconnexion</button>
+</div>
+
+<!-- PROMOTION -->
+<div id="promotionPage" class="hidden center">
+<h2 id="depTitle"></h2>
+<button onclick="selectPromo('BAC1')">BAC1</button>
+<button onclick="selectPromo('BAC2')">BAC2</button>
+<button onclick="backDashboard()">Retour</button>
+</div>
+
+<!-- STUDENTS -->
+<div id="studentsPage" class="hidden center">
+<h2 id="promoTitle"></h2>
+<div class="card">
+<input type="text" id="nom" placeholder="Nom complet">
+<input type="text" id="matricule" placeholder="Matricule">
+<input type="text" id="adresse" placeholder="Adresse">
+<button onclick="saveStudent()">Ajouter Étudiant</button>
+</div>
+<div id="studentList"></div>
+<button onclick="backPromotion()">Retour</button>
+</div>
+
+<!-- COURSES -->
+<div id="coursesPage" class="hidden center">
+<h2 id="studentName"></h2>
+<table id="coursesTable">
+<thead>
+<tr>
+<th>Nom Cours</th>
+<th>Crédit</th>
+<th>TP</th>
+<th>TD</th>
+<th>Interro</th>
+<th>Examen</th>
+<th>Total</th>
+<th>Statut</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+<button onclick="exportExcel()">Exporter Excel</button>
+<button onclick="backStudents()">Retour</button>
+</div>
+
+<script>
+let currentDep="", currentPromo="", currentStudent="";
+let data=JSON.parse(localStorage.getItem("uobData"))||{};
+
+function login(){
+if(username.value==="admin" && password.value==="1234"){
+loginPage.classList.add("hidden");
+dashboard.classList.remove("hidden");
+}else alert("Identifiants incorrects");
+}
+
+function logout(){location.reload();}
+
+function selectDep(dep){
+currentDep=dep;
+dashboard.classList.add("hidden");
+promotionPage.classList.remove("hidden");
+depTitle.innerText="Département "+dep;
+}
+
+function backDashboard(){
+promotionPage.classList.add("hidden");
+dashboard.classList.remove("hidden");
+}
+
+function selectPromo(promo){
+currentPromo=promo+" "+currentDep;
+promotionPage.classList.add("hidden");
+studentsPage.classList.remove("hidden");
+promoTitle.innerText=currentPromo;
+loadStudents();
+}
+
+function backPromotion(){
+studentsPage.classList.add("hidden");
+promotionPage.classList.remove("hidden");
+}
+
+function saveStudent(){
+if(!data[currentPromo]) data[currentPromo]=[];
+data[currentPromo].push({nom:nom.value,matricule:matricule.value,adresse:adresse.value});
+localStorage.setItem("uobData",JSON.stringify(data));
+loadStudents();
+}
+
+function loadStudents(){
+studentList.innerHTML="";
+if(!data[currentPromo]) return;
+data[currentPromo].forEach((et,i)=>{
+studentList.innerHTML+=`<div class="student-card" onclick="openCourses(${i})">
+👨‍🎓 ${et.nom} - ${et.matricule}</div>`;
+});
+}
+
+function openCourses(index){
+currentStudent=index;
+studentsPage.classList.add("hidden");
+coursesPage.classList.remove("hidden");
+studentName.innerText=data[currentPromo][index].nom;
+generateCourses();
+}
+
+function backStudents(){
+coursesPage.classList.add("hidden");
+studentsPage.classList.remove("hidden");
+}
+
+function generateCourses(){
+let tbody=document.querySelector("#coursesTable tbody");
+tbody.innerHTML="";
+for(let i=1;i<=24;i++){
+tbody.innerHTML+=`
+<tr>
+<td><input placeholder="Cours ${i}"></td>
+<td><input type="number" value="3"></td>
+<td><input type="number" class="note"></td>
+<td><input type="number" class="note"></td>
+<td><input type="number" class="note"></td>
+<td><input type="number" class="note"></td>
+<td class="total">0</td>
+<td class="statut">-</td>
+</tr>`;
+}
+document.querySelectorAll(".note").forEach(n=>n.addEventListener("input",calculate));
+}
+
+function calculate(){
+document.querySelectorAll("#coursesTable tbody tr").forEach(row=>{
+let n=row.querySelectorAll(".note");
+let total=((+n[0].value||0)+(+n[1].value||0)+(+n[2].value||0)+(+n[3].value||0))/4;
+row.querySelector(".total").innerText=total.toFixed(2);
+row.querySelector(".statut").innerHTML= total>=10 ?
+"<span class='valid'>Validé</span>" :
+"<span class='invalid'>Non validé</span>";
+});
+}
+
+function exportExcel(){
+let wb=XLSX.utils.book_new();
+let ws_data=[
+["UNIVERSITE OFFICIELLE DE BUKAVU"],
+["Domaine de Lettres, Langues et Arts"],
+["Promotion : "+currentPromo],
+[]
+];
+document.querySelectorAll("#coursesTable tbody tr").forEach(row=>{
+let rowData=[];
+row.querySelectorAll("td").forEach(td=>rowData.push(td.innerText));
+ws_data.push(rowData);
+});
+let ws=XLSX.utils.aoa_to_sheet(ws_data);
+XLSX.utils.book_append_sheet(wb,ws,"Résultats");
+XLSX.writeFile(wb,"Resultats_"+currentPromo+".xlsx");
+}
+</script>
+
+</body>
+</html>
